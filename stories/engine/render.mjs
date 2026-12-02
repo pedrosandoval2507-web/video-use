@@ -18,6 +18,8 @@ if (!ep) { console.error("usage: render.mjs <episode> [--stills t,t] [--draft]")
 const argv = process.argv.slice(3);
 const stillsArg = argv.includes("--stills") ? argv[argv.indexOf("--stills") + 1] : null;
 const draft = argv.includes("--draft");
+const forceCaps = argv.includes("--captions");
+const suffix = forceCaps ? "_legenda" : "";
 const spec = JSON.parse(readFileSync(join(ROOT, "episodes", `${ep}.json`), "utf8"));
 const epDir = join(ROOT, "episodes", ep);
 const outDir = join(ROOT, "out");
@@ -76,7 +78,7 @@ function buildTimeline(spec) {
   scenes.forEach((s, i) => (s.t1 = i + 1 < scenes.length ? scenes[i + 1].t0 : end));
   chunks.forEach((c, i) => (c.t1 = i + 1 < chunks.length ? Math.min(chunks[i + 1].t0, c.t0 + 2.4) : end));
   // title shows on scenes flagged title (default first scene)
-  return { scenes, chunks, end, title: spec.title };
+  return { scenes, chunks, end, title: spec.title, nocap: !!spec.nocaptions && !forceCaps };
 }
 
 // ------------------------------------------------------------ page
@@ -99,7 +101,7 @@ window.draw=(t)=>{
   if(sc.title || (sc===TL.scenes[0] && sc.title!==false)) out+=titleBlock(TL.title,t);
   if(sc.step) out+=badge(sc.step, sc.stepNew?lt:9);
   const ch=TL.chunks.find(c=>t>=c.t0&&t<c.t1);
-  if(ch && !sc.nocap) out+=caption(ch,t-ch.t0);
+  if(ch && !sc.nocap && !TL.nocap) out+=caption(ch,t-ch.t0);
   // global fade out
   const fo=clamp((TL.end-t)/0.4); if(fo<1) out+='<rect width="1080" height="1920" fill="#000" opacity="'+(1-fo)+'"/>';
   document.getElementById('s').innerHTML=out;
@@ -132,7 +134,7 @@ if (stillsArg) {
 
 const fps = draft ? 15 : 30;
 const nFrames = Math.ceil(tl.end * fps);
-const silent = join(outDir, `${ep}.video.mp4`);
+const silent = join(outDir, `${ep}${suffix}.video.mp4`);
 const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
   "-c:v", "libx264", "-preset", draft ? "veryfast" : "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-vf", `scale=1080:1920`, "-r", "30", silent], { stdio: ["pipe", "inherit", "inherit"] });
 const t0 = Date.now();
@@ -149,10 +151,10 @@ console.log(`\n  video done in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 
 // ------------------------------------------------------------ audio mix
 const voice = join(epDir, "voice.mp3");
-const music = existsSync(join(epDir, "music.mp3")) ? join(epDir, "music.mp3") : join(ROOT, "audio", "music.mp3");
+const music = spec.music ? join(ROOT, "audio", spec.music) : existsSync(join(epDir, "music.mp3")) ? join(epDir, "music.mp3") : join(ROOT, "audio", "music.mp3");
 const woosh = join(ROOT, "audio", "woosh.mp3");
 const pop = join(ROOT, "audio", "pop.mp3");
-const final = join(outDir, `${ep}.mp4`);
+const final = join(outDir, `${ep}${suffix}.mp4`);
 const inputs = ["-i", silent];
 const parts = [];
 let n = 1;
@@ -162,7 +164,7 @@ const cuts = tl.scenes.slice(1).map((s) => s.t0);
 if (existsSync(woosh) && cuts.length) {
   inputs.push("-i", woosh);
   parts.push(`[${n}:a]asplit=${cuts.length}${cuts.map((_, i) => `[w${i}]`).join("")}`);
-  cuts.forEach((c, i) => parts.push(`[w${i}]adelay=${Math.max(0, Math.round((c - 0.12) * 1000))}:all=1,volume=0.35[wd${i}]`));
+  cuts.forEach((c, i) => parts.push(`[w${i}]adelay=${Math.max(0, Math.round((c - 0.12) * 1000))}:all=1,volume=${spec.wooshVol ?? 0.35}[wd${i}]`));
   n++;
 }
 const mixIn = [existsSync(voice) && "[v]", existsSync(music) && "[m]", ...(existsSync(woosh) ? cuts.map((_, i) => `[wd${i}]`) : [])].filter(Boolean);

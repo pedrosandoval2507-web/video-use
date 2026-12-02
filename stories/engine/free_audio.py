@@ -21,7 +21,7 @@ async def narrate(ep: str) -> None:
     spec = json.loads((ROOT / "episodes" / f"{ep}.json").read_text())
     text = " ".join(s["say"].replace("*", "") for s in spec["scenes"])
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
-    comm = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary", proxy=proxy)
+    comm = edge_tts.Communicate(text, spec.get("voice", VOICE), rate=spec.get("rate", RATE), boundary="WordBoundary", proxy=proxy)
     audio, words = bytearray(), []
     async for ch in comm.stream():
         if ch["type"] == "audio":
@@ -151,12 +151,51 @@ def synth_sfx() -> None:
     print("audio/woosh.mp3, audio/music.mp3")
 
 
+def synth_calm() -> None:
+    """Gentle storybook bed: 76 BPM, soft pads + music-box arpeggio + light echo, no drums."""
+    import numpy as np
+    sr = 44100
+    bpm, bars = 76, 12
+    beat = 60 / bpm
+    n = int(sr * beat * 4 * bars)
+    mix = np.zeros(n)
+    midi = lambda m: 440 * 2 ** ((m - 69) / 12)
+    def add(sig, start, gain):
+        i = int(start * sr); j = min(n, i + len(sig))
+        if i < n: mix[i:j] += sig[: j - i] * gain
+    prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]  # Am F C G
+    for b in range(bars):
+        ch = prog[b % 4]; t0 = b * 4 * beat
+        d = beat * 4
+        tt = np.arange(int(sr * d)) / sr
+        env = np.minimum(1, tt / 0.8) * np.minimum(1, (d - tt) / 0.8)
+        pad = sum(np.sin(2 * np.pi * midi(m) * tt) + 0.3 * np.sin(2 * np.pi * midi(m) * 1.003 * tt) for m in ch)
+        add(pad * env, t0, 0.05)
+        arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24, ch[2] + 12, ch[1] + 12]
+        for k, m in enumerate(arp):
+            td = np.arange(int(sr * beat * 1.5)) / sr
+            bell = (np.sin(2 * np.pi * midi(m) * td) + 0.4 * np.sin(2 * np.pi * midi(m) * 2 * td)) * np.exp(-td * 3.5)
+            add(bell, t0 + k * beat * 4 / 6, 0.07)
+        tb = np.arange(int(sr * beat * 2)) / sr
+        add(np.sin(2 * np.pi * midi(ch[0] - 12) * tb) * np.exp(-tb * 1.5), t0, 0.12)
+    echo = np.zeros(n); dly = int(sr * beat * 0.75)
+    echo[dly:] = mix[:-dly] * 0.35
+    mix = mix + echo
+    mix /= np.abs(mix).max() / 0.85
+    dst = ROOT / "audio"
+    write_wav(dst / "music_calm.wav", mix, sr)
+    os.system(f'ffmpeg -v error -y -i "{dst}/music_calm.wav" -b:a 192k "{dst}/music_calm.mp3" && rm "{dst}/music_calm.wav"')
+    print("audio/music_calm.mp3")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)
     if args[0] == "sfx":
         synth_sfx()
+    elif args[0] == "calm":
+        synth_calm()
     else:
         for ep in args:
             asyncio.run(narrate(ep))

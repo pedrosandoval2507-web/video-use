@@ -49,6 +49,7 @@ function person(t, o = {}) {
   const pack = o.pack === false ? "" : `<rect x="-62" y="-250" width="124" height="120" rx="22" fill="${C.pack}"/><rect x="-62" y="-170" width="124" height="18" fill="${C.packDark}"/>`;
   const sc = (o.s || 1) * (o.flip ? -1 : 1);
   return `<g transform="translate(${o.x || 540} ${(o.y || 1500) + bob}) scale(${sc} ${o.s || 1})">
+    ${o.glow ? `<circle cx="0" cy="-200" r="260" fill="url(#softglow)"/>` : ""}
     <ellipse cx="0" cy="2" rx="70" ry="12" fill="#000" opacity="0.18"/>
     ${pack}
     ${leg(-20, legA)}${leg(20, legB)}
@@ -59,11 +60,26 @@ function person(t, o = {}) {
     ${arm(52, armR)}
     <rect x="-12" y="-268" width="24" height="18" fill="${skin}"/>
     <circle cx="0" cy="-300" r="50" fill="${skin}"/>
-    <path d="M-52 -300 Q-56 -362 0 -360 Q56 -362 52 -300 Q40 -330 0 -332 Q-40 -330 -52 -300 Z" fill="${hair}"/>
-    <ellipse cx="-17" cy="-300" rx="5.5" ry="${7 * blink}" fill="${C.ink}"/><ellipse cx="17" cy="-300" rx="5.5" ry="${7 * blink}" fill="${C.ink}"/>
+    ${o.hairStyle === "spiky" ? spikyHair(hair) : `<path d="M-52 -300 Q-56 -362 0 -360 Q56 -362 52 -300 Q40 -330 0 -332 Q-40 -330 -52 -300 Z" fill="${hair}"/>`}
+    ${o.bigEyes ? bigEyes(-18, -298, blink, o.look || 0) + bigEyes(18, -298, blink, o.look || 0) : `<ellipse cx="-17" cy="-300" rx="5.5" ry="${7 * blink}" fill="${C.ink}"/><ellipse cx="17" cy="-300" rx="5.5" ry="${7 * blink}" fill="${C.ink}"/>`}
     ${mouth}${phone}${thinkBubble}
   </g>`;
 }
+
+
+function spikyHair(c) {
+  let d = "M-54 -296";
+  const pts = [[-62, -335], [-44, -330], [-48, -372], [-24, -350], [-14, -392], [4, -356], [24, -390], [30, -350], [56, -370], [46, -330], [64, -330], [54, -296]];
+  for (const [x, y] of pts) d += ` L${x} ${y}`;
+  return `<path d="${d} Q40 -326 0 -330 Q-40 -326 -54 -296 Z" fill="${c}"/>`;
+}
+function bigEyes(x, y, blink, look) {
+  return `<g transform="translate(${x} ${y}) scale(1 ${blink})"><ellipse rx="12" ry="15" fill="#fff"/><circle cx="${2 + look * 4}" cy="1" r="8" fill="${C.ink}"/><circle cx="${5 + look * 4}" cy="-3" r="3" fill="#fff"/></g>`;
+}
+const GLOW_DEFS = `<defs><radialGradient id="softglow"><stop offset="0" stop-color="#FFF6D8" stop-opacity="0.55"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient>
+<radialGradient id="blueglow"><stop offset="0" stop-color="#8FE3FF" stop-opacity="0.7"/><stop offset="1" stop-color="#8FE3FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="goldglow"><stop offset="0" stop-color="#FFD66B" stop-opacity="0.8"/><stop offset="1" stop-color="#FFD66B" stop-opacity="0"/></radialGradient></defs>`;
+const STORY = { hairStyle: "spiky", bigEyes: true, glow: true, pack: false, shirt: "#F28C38", shirtDark: "#D46F22", hair: "#2B2240" };
 
 // ---------------------------------------------------------------- backgrounds
 const grad = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
@@ -243,6 +259,58 @@ const BG = {
     return `<defs>${grad("br", [[0, "#1F2350"], [1, "#2F3570"]])}</defs><rect width="${W}" height="${H}" fill="url(#br)"/><rect x="620" y="380" width="300" height="360" rx="10" fill="#141432"/>${stars(t, 8, 700, 3).replace(/cx="(\d+)/g, (m, x) => `cx="${640 + (x % 260)}`)}
     <rect x="0" y="1450" width="${W}" height="470" fill="#4A3A5A"/><rect x="120" y="1250" width="840" height="260" rx="30" fill="#E6DFD0"/><rect x="120" y="1180" width="220" height="110" rx="30" fill="#fff"/><rect x="300" y="1250" width="660" height="260" rx="30" fill="#5B7FD6"/>`;
   },
+
+  cozy_bedroom(t) {
+    return `<defs>${grad("cz", [[0, "#2A2457"], [1, "#43357A"]])}</defs><rect width="${W}" height="${H}" fill="url(#cz)"/>
+    <rect x="600" y="340" width="340" height="420" rx="170" fill="#16143A"/>${stars(t, 12, 700, 21).replace(/cx="([\d.]+)"/g, (m, x) => `cx="${(640 + (x % 260)).toFixed(0)}"`).replace(/cy="([\d.]+)"/g, (m, y) => `cy="${(400 + (y % 300)).toFixed(0)}"`)}
+    <circle cx="830" cy="470" r="46" fill="#FFF3C4"/><circle cx="850" cy="456" r="40" fill="#16143A"/>
+    <circle cx="220" cy="980" r="230" fill="url(#softglow)"/><rect x="200" y="900" width="40" height="120" fill="#C9A77A"/><path d="M150 900 L290 900 L250 820 L190 820 Z" fill="#FFD27A"/>
+    <rect x="0" y="1500" width="${W}" height="420" fill="#2F2554"/>`;
+  },
+  night_window(t) {
+    return `<rect width="${W}" height="${H}" fill="#2A2350"/><rect x="190" y="300" width="700" height="900" rx="20" fill="#0F1638"/>
+    <g clip-path="url(#nwclip)"><clipPath id="nwclip"><rect x="210" y="320" width="660" height="860"/></clipPath>${stars(t, 40, 1200, 31).replace(/cx="([\d.]+)"/g, (m, x) => `cx="${(210 + (x % 660)).toFixed(0)}"`).replace(/cy="([\d.]+)"/g, (m, y) => `cy="${(320 + (y % 600)).toFixed(0)}"`)}
+    <path d="M210 1180 L360 930 L470 1040 L600 820 L760 1060 L870 960 L870 1180 Z" fill="#3B4A8A"/><path d="M600 820 L640 880 L600 870 L560 880 Z" fill="#fff"/></g>
+    <rect x="535" y="300" width="14" height="900" fill="#4B3F7A"/><rect x="190" y="740" width="700" height="14" fill="#4B3F7A"/><rect x="150" y="1190" width="780" height="30" rx="10" fill="#5B4A8A"/>
+    <rect x="0" y="1550" width="${W}" height="370" fill="#241E44"/>`;
+  },
+  deep_ocean(t) {
+    let rays = "";
+    for (let i = 0; i < 5; i++) rays += `<path d="M${120 + i * 220} 0 L${60 + i * 220 + Math.sin(t + i) * 30} 1920 L${180 + i * 220 + Math.sin(t + i) * 30} 1920 Z" fill="#8FE3FF" opacity="0.06"/>`;
+    let motes = "";
+    for (let i = 0; i < 30; i++) motes += `<circle cx="${(rnd(i + 70) * W).toFixed(0)}" cy="${((rnd(i + 90) * H - t * 30 * (1 + rnd(i))) % H + H) % H}" r="${2 + rnd(i) * 3}" fill="#BFF0FF" opacity="0.4"/>`;
+    return `<defs>${grad("do", [[0, "#1B5FA8"], [0.5, "#0F3A78"], [1, "#071B44"]])}</defs><rect width="${W}" height="${H}" fill="url(#do)"/>${rays}${motes}
+    <path d="M0 1700 Q200 1640 400 1700 T800 1690 T1080 1700 L1080 1920 L0 1920 Z" fill="#0A2552"/>${[0, 1, 2].map((i) => `<path d="M${150 + i * 380} 1720 q-20 -120 10 -220 q30 -100 0 -200" stroke="#1F7A5A" stroke-width="18" fill="none" stroke-linecap="round" transform="rotate(${Math.sin(t * 1.5 + i) * 4} ${150 + i * 380} 1720)"/>`).join("")}`;
+  },
+  snowy_night(t) {
+    return `<defs>${grad("sn", [[0, "#141A44"], [1, "#3A4A8A"]])}</defs><rect width="${W}" height="${H}" fill="url(#sn)"/>${stars(t, 50, 900, 41)}
+    <path d="M-80 1400 L240 900 L460 1150 L560 1050 L760 1400 Z" fill="#3B4A80"/><path d="M380 1500 L760 640 L1160 1500 Z" fill="#4A5A9A"/>
+    <path d="M760 640 L850 840 L800 810 L760 860 L720 815 L670 840 Z" fill="#F4F8FF"/><path d="M240 900 L300 1000 L260 985 L240 1010 L215 990 L190 1000 Z" fill="#F4F8FF"/>
+    <rect x="0" y="1480" width="${W}" height="440" fill="#26305E"/>`;
+  },
+  warm_kitchen(t) {
+    return `<defs>${grad("wk", [[0, "#3A2A30"], [1, "#5A3A32"]])}</defs><rect width="${W}" height="${H}" fill="url(#wk)"/>
+    <rect x="120" y="360" width="840" height="300" rx="16" fill="#6B4632"/><rect x="140" y="380" width="390" height="260" rx="10" fill="#7A5236"/><rect x="550" y="380" width="390" height="260" rx="10" fill="#7A5236"/>
+    <circle cx="540" cy="1100" r="420" fill="url(#goldglow)" opacity="0.6"/><rect x="0" y="1300" width="${W}" height="40" fill="#C9A77A"/><rect x="0" y="1340" width="${W}" height="580" fill="#4A3024"/>`;
+  },
+  golden_temple(t) {
+    let steps = "";
+    for (let i = 0; i < 6; i++) steps += `<rect x="${200 + i * 60}" y="${1380 - i * 110}" width="${680 - i * 120}" height="110" fill="${i % 2 ? "#D9A53A" : "#E8B84A"}"/>`;
+    return `<defs>${grad("gt", [[0, "#4A2A5A"], [0.55, "#C8704A"], [1, "#F2C27A"]])}</defs><rect width="${W}" height="${H}" fill="url(#gt)"/>
+    <circle cx="540" cy="760" r="360" fill="url(#goldglow)"/>${[...Array(10)].map((_, i) => `<path d="M540 760 L${540 + Math.cos(i * 0.63 + t * 0.1) * 900} ${760 + Math.sin(i * 0.63 + t * 0.1) * 900}" stroke="#FFE7A8" stroke-width="30" opacity="0.07"/>`).join("")}
+    ${steps}<rect x="470" y="740" width="140" height="90" fill="#7A4A1A"/>${[0, 1, 2, 3].map((i) => `<rect x="${250 + i * 180}" y="1390" width="40" height="0" fill="#000"/>`).join("")}
+    <rect x="0" y="1490" width="${W}" height="430" fill="#C98A48"/><path d="M0 1490 Q540 1440 1080 1490" fill="#D9A05A"/>`;
+  },
+  night_sea(t) {
+    let waves = "";
+    for (let i = 0; i < 7; i++) waves += `<path d="M-60 ${1080 + i * 130 + Math.sin(t * 1.4 + i) * 10} Q270 ${1050 + i * 130} 540 ${1080 + i * 130 + Math.sin(t * 1.4 + i) * 10} T1140 ${1080 + i * 130}" stroke="#6F8BD8" stroke-width="8" fill="none" opacity="0.35"/>`;
+    return `<defs>${grad("ns", [[0, "#0E1240"], [0.55, "#2A2F78"], [0.56, "#1A2A6A"], [1, "#0B1640"]])}</defs><rect width="${W}" height="${H}" fill="url(#ns)"/>${stars(t, 60, 1000, 51)}
+    <circle cx="760" cy="520" r="260" fill="url(#softglow)"/><circle cx="760" cy="520" r="110" fill="#FFF6D8"/>
+    <path d="M700 1060 L820 1060 L860 1920 L660 1920 Z" fill="#FFF6D8" opacity="0.08"/>${waves}`;
+  },
+  deep_space(t) {
+    return `<rect width="${W}" height="${H}" fill="#08071C"/>${stars(t, 120, H, 61)}<circle cx="300" cy="500" r="420" fill="#6B4BC8" opacity="0.10"/><circle cx="820" cy="1400" r="460" fill="#C84B8A" opacity="0.08"/>`;
+  },
   classroom(t) {
     return `<rect width="${W}" height="${H}" fill="#E8D8B8"/><rect x="120" y="380" width="840" height="520" rx="12" fill="#2F5A45"/><rect x="120" y="380" width="840" height="520" rx="12" fill="none" stroke="#8A6A4A" stroke-width="22"/>
     <text x="540" y="560" text-anchor="middle" font-family="Caveat, cursive" font-size="64" fill="#fff" opacity="0.85" font-style="italic">a² + b² = c²</text>
@@ -346,6 +414,57 @@ const P = {
   sunflare: (t) => `<circle r="${200 + Math.sin(t * 3) * 10}" fill="#FFB43A"/><circle r="260" fill="#FFB43A" opacity="0.25"/>${[...Array(8)].map((_, i) => `<path d="M0 0 Q${Math.cos(i) * 300} ${Math.sin(i) * 300} ${Math.cos(i + 0.3) * (380 + Math.sin(t * 5 + i) * 40)} ${Math.sin(i + 0.3) * (380 + Math.sin(t * 5 + i) * 40)}" stroke="#FF6A3A" stroke-width="22" fill="none" opacity="0.6" stroke-linecap="round"/>`).join("")}`,
   planet_mars: (t) => `<circle r="150" fill="#C9572F"/><circle cx="-50" cy="-40" r="28" fill="#A8462A"/><circle cx="55" cy="40" r="38" fill="#A8462A"/><ellipse cx="0" cy="-138" rx="60" ry="14" fill="#fff" opacity="0.8"/>`,
   people: (t, o) => [...Array(o.n || 5)].map((_, i) => `<g transform="translate(${(i - ((o.n || 5) - 1) / 2) * 90} 0) scale(0.5)">${person(t + i, { x: 0, y: 0, s: 1, pack: false, shirt: ["#1FA39B", "#E5322D", "#F2C230", "#5B7FD6", "#9A6A42"][i % 5], shirtDark: ["#178079", "#B8241F", "#D9A514", "#3F5FB0", "#7A5236"][i % 5], pose: o.pose || "stand" })}</g>`).join(""),
+
+  sleeper: (t, o) => { const blink = (t % 3.6) < 0.14 ? 0.15 : 1; const look = o.look ?? Math.sin(t * 0.8) * 0.6;
+    const head = `<g transform="translate(-180 -60) rotate(-8) scale(1.15) translate(0 300)"><circle cx="0" cy="-300" r="50" fill="${C.skin}"/>${spikyHair("#2B2240")}${bigEyes(-18, -298, blink, look)}${bigEyes(18, -298, blink, look)}<path d="M-11 -274 Q0 ${o.smile ? -262 : -268} 11 -274" stroke="#5A2020" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    return `<circle cx="-160" cy="-120" r="230" fill="url(#softglow)"/><rect x="-320" y="-40" width="640" height="150" rx="30" fill="#7A5A9A"/><rect x="-340" y="-170" width="40" height="320" rx="14" fill="#5A3E7A"/><rect x="300" y="-90" width="40" height="240" rx="14" fill="#5A3E7A"/>
+    <rect x="-310" y="-110" width="220" height="90" rx="40" fill="#F4EEE2"/>${head}
+    <path d="M-120 -30 Q100 ${-70 - Math.sin(t * 1.2) * 6} 300 -40 L300 90 L-120 90 Z" fill="#5B7FD6"/><path d="M-120 -30 Q100 ${-70 - Math.sin(t * 1.2) * 6} 300 -40" stroke="#7C9BEA" stroke-width="12" fill="none"/>`; },
+  octopus: (t, o) => { let tents = ""; const sw = o.swim ? 1.6 : 1;
+    for (let i = 0; i < 8; i++) { const bx = -95 + i * 27; const ph = t * 3 * sw + i * 0.8; let d = `M${bx} 40`; for (let k = 1; k <= 4; k++) d += ` Q${bx + Math.sin(ph + k) * 34 + (i - 3.5) * 10 * k} ${40 + k * 50 - 25} ${bx + Math.sin(ph + k + 0.5) * 28 + (i - 3.5) * 12 * k} ${40 + k * 50}`; tents += `<path d="${d}" stroke="#E86A9A" stroke-width="${26 - i % 2 * 3}" fill="none" stroke-linecap="round"/>`; }
+    return `<circle r="300" fill="url(#blueglow)" opacity="0.6"/>${tents}<path d="M-120 60 Q-140 -190 0 -200 Q140 -190 120 60 Q0 90 -120 60 Z" fill="#F07AA8"/><ellipse cx="-50" cy="-120" rx="26" ry="16" fill="#FFB0CC" opacity="0.6"/>
+    ${bigEyes(-42, -30, (t % 3) < 0.12 ? 0.15 : 1, Math.sin(t) * 0.5).replace(/scale\(1 /, "scale(2.4 ").replace(/translate\(-42 -30\) scale\(2.4 ([\d.]+)\)/, "translate(-42 -30) scale(2.4 $1)")}${bigEyes(42, -30, (t % 3) < 0.12 ? 0.15 : 1, Math.sin(t) * 0.5).replace(/scale\(1 /, "scale(2.4 ")}
+    <path d="M-16 20 Q0 34 16 20" stroke="#8A2A4A" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-80" cy="14" r="14" fill="#FF9AB8" opacity="0.7"/><circle cx="80" cy="14" r="14" fill="#FF9AB8" opacity="0.7"/>`; },
+  hearts3: (t, o) => [0, 1, 2].map((i) => { const stop = o.stop && i === 2; const b = stop ? 1 : 1 + Math.max(0, Math.sin(t * 7 - i * 1.2)) * 0.18;
+    const col = stop ? "#6A7090" : (i === 2 ? "#FF5A7A" : "#5FD0FF");
+    return `<g transform="translate(${(i - 1) * 150} ${i === 1 ? -40 : 0}) scale(${b * 0.42})"><circle r="170" fill="${stop ? "none" : "url(#blueglow)"}" opacity="0.7"/><path d="M0 110 Q-170 0 -130 -90 Q-80 -160 0 -80 Q80 -160 130 -90 Q170 0 0 110 Z" fill="${col}" opacity="${stop ? 0.55 : 1}"/></g>`; }).join(""),
+  bubbles: (t) => [...Array(14)].map((_, i) => { const k = ((t * 0.25 + rnd(i + 5)) % 1); return `<circle cx="${(rnd(i) - 0.5) * 700 + Math.sin(t * 2 + i) * 20}" cy="${300 - k * 900}" r="${8 + rnd(i + 2) * 18}" fill="none" stroke="#BFF0FF" stroke-width="4" opacity="${0.8 * (1 - k)}"/><circle cx="${(rnd(i) - 0.5) * 700 + Math.sin(t * 2 + i) * 20 - 4}" cy="${296 - k * 900}" r="3" fill="#fff" opacity="${0.8 * (1 - k)}"/>`; }).join(""),
+  lightwaves: (t, o) => [0, 1, 2, 3].map((i) => { const k = ((t * 0.5 + i / 4) % 1); return `<circle r="${80 + k * 380}" fill="none" stroke="${o.color || "#8FE3FF"}" stroke-width="10" opacity="${0.6 * (1 - k)}"/>`; }).join(""),
+  blue_blood: (t) => `<circle r="220" fill="url(#blueglow)"/><path d="M0 -150 Q100 0 100 50 Q100 140 0 140 Q-100 140 -100 50 Q-100 0 0 -150 Z" fill="#3A7BFF"/><path d="M-50 40 Q-50 90 -10 105" stroke="#BFE6FF" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+  tectonic: (t, o) => { const k = clamp(t / (o.dur || 6)); const push = Math.sin(t * 1.3) * 10 + k * 30; const rise = 1 + k * 0.12;
+    return `<rect x="-540" y="0" width="1080" height="700" fill="#2A1A3A"/>
+    <g transform="translate(${-push} 0)"><path d="M-560 40 L-10 40 L40 700 L-560 700 Z" fill="#C8704A"/>${[0, 1, 2].map((i) => `<path d="M-560 ${130 + i * 170} L${-20 + i * 14} ${130 + i * 170}" stroke="#E08A5A" stroke-width="10" opacity="0.6"/>`).join("")}</g>
+    <g transform="translate(${push} 0)"><path d="M10 40 L560 40 L560 700 L60 700 Z" fill="#6A4AA8"/>${[0, 1, 2].map((i) => `<path d="M${30 + i * 14} ${130 + i * 170} L560 ${130 + i * 170}" stroke="#8A6AC8" stroke-width="10" opacity="0.6"/>`).join("")}</g>
+    <path d="M0 40 L30 700" stroke="#FFD66B" stroke-width="14" opacity="${0.5 + 0.4 * Math.sin(t * 4)}"/><circle cx="10" cy="300" r="200" fill="url(#goldglow)" opacity="0.5"/>
+    <g transform="translate(0 40) scale(1 ${rise})"><path d="M-460 0 L-120 -380 L0 -300 L60 -520 L460 0 Z" fill="#5A6AAA"/><path d="M60 -520 L130 -380 L80 -400 L50 -360 L10 -400 L-20 -380 Z" fill="#F4F8FF"/><path d="M-120 -380 L-80 -320 L-120 -330 L-150 -310 Z" fill="#F4F8FF"/></g>
+    <path d="M-300 380 L-120 380" stroke="#FFE7A8" stroke-width="16" stroke-linecap="round" opacity="0.8" transform="translate(${Math.sin(t * 3) * 10} 0)"/><path d="M-150 350 L-110 380 L-150 410" stroke="#FFE7A8" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.8" transform="translate(${Math.sin(t * 3) * 10} 0)"/>
+    <path d="M300 380 L120 380" stroke="#FFE7A8" stroke-width="16" stroke-linecap="round" opacity="0.8" transform="translate(${-Math.sin(t * 3) * 10} 0)"/><path d="M150 350 L110 380 L150 410" stroke="#FFE7A8" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.8" transform="translate(${-Math.sin(t * 3) * 10} 0)"/>
+    <path d="M0 -${560 * rise} L0 -${640 * rise}" stroke="#FFE7A8" stroke-width="10" stroke-linecap="round" opacity="${0.5 + 0.5 * Math.sin(t * 5)}"/><path d="M-26 -${600 * rise} L0 -${650 * rise} L26 -${600 * rise}" stroke="#FFE7A8" stroke-width="10" fill="none" stroke-linecap="round" opacity="${0.5 + 0.5 * Math.sin(t * 5)}"/>`; },
+  peak: (t, o) => { const rise = 1 + clamp(t / 8) * 0.06; return `<g transform="scale(1 ${rise})"><path d="M-420 0 L0 -620 L420 0 Z" fill="#5A6AAA"/><path d="M0 -620 L110 -440 L50 -460 L0 -410 L-50 -460 L-110 -440 Z" fill="#F4F8FF"/></g>`; },
+  honey: (t, o) => `<circle r="320" fill="url(#goldglow)" opacity="${0.7 + 0.2 * Math.sin(t * 2)}"/><rect x="-120" y="-210" width="240" height="60" rx="16" fill="#8A5A2A"/><rect x="-110" y="-160" width="220" height="30" fill="#6B4228"/>
+    <path d="M-140 -130 Q-170 -130 -170 -90 L-170 170 Q-170 220 -120 220 L120 220 Q170 220 170 170 L170 -90 Q170 -130 140 -130 Z" fill="#FFF3D0" opacity="0.35"/>
+    <path d="M-160 -40 Q0 ${-60 + Math.sin(t * 2) * 6} 160 -40 L160 170 Q160 210 120 210 L-120 210 Q-160 210 -160 170 Z" fill="#F2A81E"/><path d="M-130 -20 Q-130 120 -90 170" stroke="#FFD66B" stroke-width="18" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <path d="M60 -150 Q64 ${-110 + (t * 30) % 40} 60 ${-90 + (t * 30) % 40}" stroke="#F2A81E" stroke-width="16" stroke-linecap="round" fill="none"/>`,
+  sparkles: (t, o) => [...Array(o.n || 12)].map((_, i) => { const x = (rnd(i + 11) - 0.5) * (o.w || 800), y = (rnd(i + 23) - 0.5) * (o.h || 900); const k = Math.max(0, Math.sin(t * 2.5 + i * 1.7)); return `<path d="M${x} ${y - 22 * k} L${x + 6 * k} ${y - 6 * k} L${x + 22 * k} ${y} L${x + 6 * k} ${y + 6 * k} L${x} ${y + 22 * k} L${x - 6 * k} ${y + 6 * k} L${x - 22 * k} ${y} L${x - 6 * k} ${y - 6 * k} Z" fill="#FFE7A8" opacity="${0.9 * k}"/>`; }).join(""),
+  jar_ancient: (t) => `<circle r="240" fill="url(#goldglow)" opacity="0.6"/><path d="M-60 -170 L60 -170 L70 -130 Q160 -100 150 40 Q140 170 0 180 Q-140 170 -150 40 Q-160 -100 -70 -130 Z" fill="#B8703A"/><path d="M-130 -20 L130 -20 M-140 60 L140 60" stroke="#7A4A1A" stroke-width="12"/><path d="M-90 -80 Q0 -60 90 -80" stroke="#E8A45A" stroke-width="10" fill="none"/>`,
+  otters: (t, o) => { const bob = (i) => Math.sin(t * 1.4 + i) * 10; const otter = (x, flip, i) => `<g transform="translate(${x} ${bob(i)}) scale(${flip ? -1 : 1} 1) rotate(${Math.sin(t * 1.4 + i) * 3})">
+      <ellipse cx="0" cy="0" rx="170" ry="62" fill="#8A5A3A"/><ellipse cx="10" cy="-12" rx="120" ry="38" fill="#C99A72"/>
+      <circle cx="-170" cy="-24" r="62" fill="#8A5A3A"/><ellipse cx="-175" cy="-10" rx="44" ry="34" fill="#E3C3A0"/><circle cx="-210" cy="-70" r="16" fill="#6B4228"/><circle cx="-130" cy="-74" r="16" fill="#6B4228"/>
+      ${bigEyes(-192, -36, (t % 3.4) < 0.12 ? 0.15 : 1, 0)}${bigEyes(-152, -38, (t % 3.4) < 0.12 ? 0.15 : 1, 0)}<ellipse cx="-172" cy="-10" rx="10" ry="7" fill="#3A2A22"/>
+      <path d="M190 0 Q260 -10 280 -50" stroke="#8A5A3A" stroke-width="34" stroke-linecap="round" fill="none"/>
+      <path d="M-60 -40 Q0 -${70 + Math.sin(t * 1.4) * 4} 150 -${60 + Math.sin(t * 1.4) * 4}" stroke="#6B4228" stroke-width="26" stroke-linecap="round" fill="none"/></g>`;
+    return `<circle cx="0" cy="-80" r="360" fill="url(#softglow)" opacity="0.6"/>${otter(-215, false, 0)}${otter(215, true, 1.2)}<circle cx="0" cy="-${62 + Math.sin(t * 1.4) * 4}" r="26" fill="#6B4228"/>
+    ${o.kelp ? `<path d="M-420 30 Q-260 -30 -100 20 Q60 70 200 0 Q320 -50 420 20" stroke="#2F9E6A" stroke-width="22" fill="none" stroke-linecap="round" opacity="0.9"/>` : ""}
+    <path d="M-460 40 Q-230 ${20 + Math.sin(t * 1.4) * 8} 0 40 T460 40" stroke="#8FB0FF" stroke-width="10" fill="none" opacity="0.5"/>`; },
+  venus: (t, o) => `<circle r="${o.glowR || 320}" fill="url(#goldglow)" opacity="0.7"/><g clip-path="url(#vclip)"><clipPath id="vclip"><circle r="200"/></clipPath><circle r="200" fill="#E8B84A"/>
+    ${[...Array(6)].map((_, i) => `<path d="M${-400 + ((t * (o.spin ?? 12) + i * 130) % 800)} ${-180 + i * 70} q100 -30 200 0 t200 0 t200 0" stroke="#F6D88A" stroke-width="26" fill="none" opacity="0.6"/>`).join("")}</g><circle r="200" fill="none" stroke="#FFE7A8" stroke-width="6" opacity="0.6"/>`,
+  orbit: (t, o) => { const a = (o.rx || 380), b = (o.ry || 150), sp = o.speed || 0.6; const ang = t * sp; const px = Math.cos(ang) * a, py = Math.sin(ang) * b;
+    return `<ellipse rx="${a}" ry="${b}" fill="none" stroke="#FFE7A8" stroke-width="5" stroke-dasharray="16 14" opacity="0.6"/><circle r="200" fill="url(#goldglow)"/><circle r="70" fill="#FFF3C4"/>
+    <g transform="translate(${px} ${py}) scale(0.32)">${P.venus(t, { spin: 4, glowR: 260 })}</g>`; },
+  sunrise_west: (t) => { const k = clamp(t / 3); return `<rect x="-540" y="-400" width="1080" height="800" fill="none"/><circle cx="${-300}" cy="${200 - k * 260}" r="90" fill="#FFF3C4"/><circle cx="-300" cy="${200 - k * 260}" r="200" fill="url(#goldglow)"/>
+    <path d="M-700 200 Q0 140 700 200 L700 1400 L-700 1400 Z" fill="#C88A3A"/><path d="M-700 300 Q0 250 700 300" stroke="#B57A30" stroke-width="18" fill="none"/><path d="M200 -120 Q300 -160 380 -100" stroke="#FFE7A8" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M-160 -120 Q-260 -170 -340 -110" stroke="#FFE7A8" stroke-width="12" fill="none" stroke-linecap="round" marker-end=""/><path d="M-320 -140 L-345 -108 L-305 -96" stroke="#FFE7A8" stroke-width="12" fill="none" stroke-linecap="round"/>`; },
+  sun_star: (t) => `<circle r="300" fill="url(#goldglow)"/><circle r="110" fill="#FFF3C4"/>`,
+  calendar_flip: (t) => `<rect x="-140" y="-130" width="280" height="260" rx="22" fill="#F4EEE2"/><rect x="-140" y="-130" width="280" height="70" rx="22" fill="#E8B84A"/><rect x="-140" y="-80" width="280" height="20" fill="#E8B84A"/>${[...Array(12)].map((_, i) => `<rect x="${-110 + (i % 4) * 58}" y="${-30 + Math.floor(i / 4) * 52}" width="42" height="38" rx="6" fill="${i <= (t * 3) % 12 ? "#E8B84A" : "#D8D0C0"}"/>`).join("")}`,
   gun_off: () => "",
 };
 
@@ -444,6 +563,24 @@ function placeProp(p, lt, dur, i) {
 }
 
 function renderScene(sc, lt, dur) {
+  if (sc.split) return GLOW_DEFS + renderSplit(sc, lt, dur);
+  return GLOW_DEFS + renderLayer(sc, lt, dur, true);
+}
+function renderSplit(sc, lt, dur) {
+  const sp = sc.split, k = easeInOut(clamp((lt - (sp.at || 0)) / (sp.dur || 1.4)));
+  const r = lerp(sp.from ?? 1, sp.to ?? 0.45, k); // fraction of screen given to the top panel
+  const topH = H * r;
+  const panel = (sub, y0, h, id) => {
+    if (h < 2) return "";
+    const focus = sub.focus ?? 960;
+    const off = y0 + h / 2 - focus;
+    return `<clipPath id="${id}"><rect x="0" y="${y0}" width="${W}" height="${h}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(0 ${off.toFixed(1)})">${renderLayer({ cam: sc.cam, ...sub }, lt, dur, false)}</g></g>`;
+  };
+  const line = topH > 4 && topH < H - 4 ? `<rect x="0" y="${topH - 14}" width="${W}" height="28" fill="#FFF6D8" opacity="0.18"/><rect x="0" y="${topH - 4}" width="${W}" height="8" fill="#FFF6D8" opacity="0.9"/>` : "";
+  const flash = lt < 0.08 ? `<rect width="${W}" height="${H}" fill="#fff" opacity="${0.25 * (1 - lt / 0.08)}"/>` : "";
+  return panel(sp.top, 0, topH, "clipTop") + panel(sp.bottom, topH, H - topH, "clipBot") + line + flash;
+}
+function renderLayer(sc, lt, dur, withFlash) {
   // camera
   let cam = "";
   const camK = easeInOut(clamp(lt / Math.max(dur, 0.1)));
@@ -460,14 +597,14 @@ function renderScene(sc, lt, dur) {
     let x = ch.x ?? 540;
     if (ch.to !== undefined) x = lerp(ch.x ?? 540, ch.to, easeInOut(clamp(lt / (ch.dur || dur))));
     const enter = ch.a === "pop" ? clamp(backOut(lt / 0.35), 0, 2) : 1;
-    chars += person(lt, { ...ch, x, s: (ch.s || 1.4) * enter });
+    chars += person(lt, { ...(ch.story ? STORY : {}), ...ch, x, s: (ch.s || 1.4) * enter });
   }
   const back = props.filter((_, i) => sc.props[i].behind).join("");
   const front = props.filter((_, i) => !sc.props[i].behind).join("");
   const flash = lt < 0.08 ? `<rect width="${W}" height="${H}" fill="#fff" opacity="${0.35 * (1 - lt / 0.08)}"/>` : "";
   const vign = sc.dim ? `<rect width="${W}" height="${H}" fill="#000" opacity="${sc.dim}"/>` : "";
-  return `<g transform="${cam}">${bg}${back}${chars}${front}</g>${vign}${flash}`;
+  return `<g transform="${cam}">${bg}${back}${chars}${front}</g>${vign}${withFlash ? flash : ""}`;
 }
 
 if (typeof module !== "undefined") module.exports = { W, H, renderScene, badge, titleBlock, pillLabel, statCard, caption, clamp };
-if (typeof window !== "undefined") Object.assign(window, { renderScene, badge, titleBlock, pillLabel, statCard, caption, clamp, easeOut });
+if (typeof window !== "undefined") Object.assign(window, { P, BG, renderScene, badge, titleBlock, pillLabel, statCard, caption, clamp, easeOut });

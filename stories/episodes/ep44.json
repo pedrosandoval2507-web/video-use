@@ -1,0 +1,179 @@
+{
+ "slug": "lontras-de-maos-dadas",
+ "nocaptions": true,
+ "music": "music_calm.mp3",
+ "musicVol": 0.32,
+ "wooshVol": 0.12,
+ "rate": "+6%",
+ "tail": 1.6,
+ "caption": "As lontras-marinhas dormem DE MÃOS DADAS 🦦🤝🦦 pra correnteza não separar o grupo. #curiosidades #lontra #natureza #animais #fofura",
+ "scenes": [
+  {
+   "bg": "cozy_bedroom",
+   "cam": "push",
+   "say": "Tem um detalhe fofo na natureza que parece roteiro de filme.",
+   "props": [
+    {
+     "k": "sleeper",
+     "x": 540,
+     "y": 1350,
+     "s": 1.3,
+     "a": "none",
+     "smile": true
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "cam": "push",
+   "say": "As lontras-marinhas costumam dormir boiando na água…",
+   "props": [],
+   "split": {
+    "top": {
+     "bg": "cozy_bedroom",
+     "props": [
+      {
+       "k": "sleeper",
+       "x": 540,
+       "y": 1350,
+       "s": 1.25,
+       "a": "none",
+       "smile": false
+      }
+     ],
+     "focus": 1200
+    },
+    "bottom": {
+     "bg": "night_sea",
+     "props": [
+      {
+       "k": "otters",
+       "x": 540,
+       "y": 1150,
+       "s": 0.8,
+       "a": "pop",
+       "d": 0.9
+      }
+     ],
+     "focus": 1000
+    },
+    "from": 1.0,
+    "to": 0.46,
+    "at": 0.4,
+    "dur": 1.4
+   }
+  },
+  {
+   "bg": "night_sea",
+   "cam": "push",
+   "say": "e muitas vezes seguram as patinhas umas das outras.",
+   "props": [
+    {
+     "k": "otters",
+     "x": 540,
+     "y": 1200,
+     "s": 1.15,
+     "a": "none"
+    },
+    {
+     "k": "heart",
+     "x": 540,
+     "y": 860,
+     "s": 0.35,
+     "a": "pop",
+     "d": 0.5,
+     "float": true
+    }
+   ]
+  },
+  {
+   "bg": "night_sea",
+   "cam": "push",
+   "say": "Elas fazem isso pra correnteza não separar o grupo enquanto todo mundo dorme —",
+   "props": [
+    {
+     "k": "otters",
+     "x": 420,
+     "y": 1200,
+     "s": 1.0,
+     "a": "drive",
+     "to": [
+      660,
+      1200
+     ]
+    },
+    {
+     "k": "lightwaves",
+     "x": 540,
+     "y": 1200,
+     "s": 1.0,
+     "a": "none",
+     "behind": true,
+     "color": "#8FB0FF"
+    }
+   ]
+  },
+  {
+   "bg": "night_sea",
+   "cam": "push",
+   "say": "e às vezes se enrolam em algas como se fosse um cinto.",
+   "props": [
+    {
+     "k": "otters",
+     "x": 540,
+     "y": 1200,
+     "s": 1.15,
+     "a": "none",
+     "kelp": true
+    },
+    {
+     "k": "sparkles",
+     "x": 540,
+     "y": 700,
+     "s": 1.0,
+     "a": "none",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "cam": "push",
+   "say": "Nos siga aqui para mais curiosidades.",
+   "props": [],
+   "split": {
+    "top": {
+     "bg": "cozy_bedroom",
+     "props": [
+      {
+       "k": "sleeper",
+       "x": 540,
+       "y": 1350,
+       "s": 1.25,
+       "a": "none",
+       "smile": true
+      }
+     ],
+     "focus": 1200
+    },
+    "bottom": {
+     "bg": "night_sea",
+     "props": [
+      {
+       "k": "otters",
+       "x": 540,
+       "y": 1150,
+       "s": 0.8,
+       "a": "none"
+      }
+     ],
+     "focus": 1000
+    },
+    "from": 0.0,
+    "to": 0.5,
+    "at": 0.1,
+    "dur": 1.4
+   }
+  }
+ ]
+}

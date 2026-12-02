@@ -1,0 +1,195 @@
+{
+ "slug": "everest-crescendo",
+ "nocaptions": true,
+ "music": "music_calm.mp3",
+ "musicVol": 0.32,
+ "wooshVol": 0.12,
+ "rate": "+6%",
+ "tail": 1.6,
+ "caption": "O Monte Everest está CRESCENDO agora mesmo 🏔️ Alguns milímetros por ano, empurrado por duas placas gigantes. #curiosidades #everest #ciencia #vocesabia #natureza",
+ "scenes": [
+  {
+   "bg": "night_window",
+   "cam": "push",
+   "say": "O Monte Everest não tá parado onde você vê nas fotos…",
+   "props": [],
+   "char": {
+    "story": true,
+    "pose": "think",
+    "x": 540,
+    "y": 1700,
+    "s": 1.3,
+    "look": -0.6
+   }
+  },
+  {
+   "bg": "dark",
+   "cam": "push",
+   "say": "ele tá crescendo agora mesmo.",
+   "props": [],
+   "split": {
+    "top": {
+     "bg": "night_window",
+     "props": [],
+     "focus": 1250,
+     "char": {
+      "story": true,
+      "pose": "think",
+      "x": 540,
+      "y": 1700,
+      "s": 1.3,
+      "look": -0.6
+     }
+    },
+    "bottom": {
+     "bg": "snowy_night",
+     "props": [
+      {
+       "k": "peak",
+       "x": 760,
+       "y": 1480,
+       "s": 0.85,
+       "a": "none"
+      },
+      {
+       "k": "sparkles",
+       "x": 760,
+       "y": 900,
+       "s": 0.8,
+       "a": "none",
+       "n": 8,
+       "w": 500,
+       "h": 500
+      }
+     ],
+     "focus": 1100
+    },
+    "from": 1.0,
+    "to": 0.46,
+    "at": 0.4,
+    "dur": 1.4
+   }
+  },
+  {
+   "bg": "snowy_night",
+   "cam": "push",
+   "say": "Por baixo da terra, duas placas gigantes continuam se empurrando uma contra a outra,",
+   "props": [
+    {
+     "k": "tectonic",
+     "x": 540,
+     "y": 960,
+     "s": 1.0,
+     "a": "none",
+     "dur": 10
+    }
+   ]
+  },
+  {
+   "bg": "snowy_night",
+   "cam": "push",
+   "say": "levantando a montanha alguns milímetros todo ano.",
+   "props": [
+    {
+     "k": "tectonic",
+     "x": 540,
+     "y": 960,
+     "s": 1.0,
+     "a": "none",
+     "dur": 4
+    },
+    {
+     "k": "sparkles",
+     "x": 540,
+     "y": 450,
+     "s": 1.0,
+     "a": "none",
+     "n": 8,
+     "w": 600,
+     "h": 300
+    }
+   ]
+  },
+  {
+   "bg": "night_window",
+   "cam": "push",
+   "say": "Parece pouco, né?",
+   "props": [],
+   "char": {
+    "story": true,
+    "pose": "shrug",
+    "x": 540,
+    "y": 1700,
+    "s": 1.3,
+    "look": 0
+   }
+  },
+  {
+   "bg": "snowy_night",
+   "cam": "push",
+   "say": "Mas ao longo de milhares de anos, isso muda completamente o tamanho e a paisagem do lugar.",
+   "props": [
+    {
+     "k": "peak",
+     "x": 540,
+     "y": 1500,
+     "s": 1.15,
+     "a": "none"
+    },
+    {
+     "k": "calendar_flip",
+     "x": 820,
+     "y": 640,
+     "s": 0.7,
+     "a": "pop",
+     "d": 0.6
+    },
+    {
+     "k": "sparkles",
+     "x": 540,
+     "y": 900,
+     "s": 1.0,
+     "a": "none"
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "cam": "push",
+   "say": "Nos siga aqui para mais curiosidades.",
+   "props": [],
+   "split": {
+    "top": {
+     "bg": "night_window",
+     "props": [],
+     "focus": 1250,
+     "char": {
+      "story": true,
+      "pose": "cheer",
+      "x": 540,
+      "y": 1700,
+      "s": 1.3,
+      "look": 0
+     }
+    },
+    "bottom": {
+     "bg": "snowy_night",
+     "props": [
+      {
+       "k": "peak",
+       "x": 760,
+       "y": 1480,
+       "s": 0.85,
+       "a": "none"
+      }
+     ],
+     "focus": 1100
+    },
+    "from": 0.0,
+    "to": 0.5,
+    "at": 0.1,
+    "dur": 1.4
+   }
+  }
+ ]
+}

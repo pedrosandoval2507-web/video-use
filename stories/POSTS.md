@@ -153,3 +153,31 @@ Preso numa ilha deserta: qual a primeira coisa que você faz? 🏝️ Não é pr
 
 ## ep40 · Se sua casa pegar fogo
 Se sua casa pegar fogo, você tem poucos minutos. O que fazer? 🔥 O passo 1 salva vidas. #incendio #seguranca #bombeiros
+
+# Lote 3: curiosidades estilo livro ilustrado (ep41 a ep45)
+Versões: `epNN.mp4` (sem texto, como pedido) e `epNN_legenda.mp4` (com legenda queimada).
+
+## ep41 · Polvo tem três corações
+O polvo tem TRÊS corações 🐙💙💙❤️ e um deles PARA de bater quando ele nada. E o sangue é azul!
+👇 Você sabia disso?
+#curiosidades #polvo #oceano #vocesabia #natureza
+
+## ep42 · O Everest está crescendo
+O Monte Everest está CRESCENDO agora mesmo 🏔️ Alguns milímetros por ano, empurrado por duas placas gigantes.
+💾 Salva pra mostrar pra alguém.
+#curiosidades #everest #ciencia #vocesabia #natureza
+
+## ep43 · O mel não estraga
+O mel puro praticamente NÃO estraga 🍯 Já acharam potes com milhares de anos em tumbas antigas!
+👇 Quanto tempo tem o mel da sua casa?
+#curiosidades #mel #historia #vocesabia #ciencia
+
+## ep44 · Lontras de mãos dadas
+As lontras-marinhas dormem DE MÃOS DADAS 🦦🤝🦦 pra correnteza não separar o grupo.
+📤 Marca quem você seguraria a mão.
+#curiosidades #lontra #natureza #animais #fofura
+
+## ep45 · Em Vênus o dia é maior que o ano
+Em Vênus, um dia dura MAIS que um ano 🪐☀️ E lá o Sol nasce no oeste!
+👇 Você moraria lá?
+#curiosidades #venus #espaco #astronomia #vocesabia
